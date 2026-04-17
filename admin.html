@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>관리자 페이지 - 수료자 명단 관리</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+  <style>
+    :root {
+      --ku-green: #036B3F;
+      --ku-navy: #1A2A4A;
+      --ink: #1f2937;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      font-family: 'Noto Sans KR', sans-serif;
+      background: #f6f7f5;
+      color: var(--ink);
+      min-height: 100vh;
+    }
+    .wrap {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 40px 20px 80px;
+    }
+    .header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 28px;
+    }
+    .header h1 {
+      margin: 0;
+      font-size: 22px;
+      color: var(--ku-navy);
+    }
+    .header .sub {
+      font-size: 13px;
+      color: #6b7280;
+      margin-top: 4px;
+    }
+    .header a {
+      font-size: 13px;
+      color: var(--ku-green);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 14px;
+      padding: 28px;
+      box-shadow: 0 6px 20px rgba(26,42,74,0.06);
+      border: 1px solid #e8ebe4;
+      margin-bottom: 20px;
+    }
+    .card h2 {
+      margin: 0 0 4px;
+      font-size: 17px;
+      color: var(--ku-navy);
+    }
+    .card .sub {
+      font-size: 13px;
+      color: #6b7280;
+      margin-bottom: 20px;
+    }
+
+    .drop {
+      border: 2px dashed #cbd5d5;
+      border-radius: 12px;
+      padding: 40px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s;
+      background: #fafbfa;
+    }
+    .drop:hover, .drop.dragover {
+      border-color: var(--ku-green);
+      background: #f0fdf4;
+    }
+    .drop .icon {
+      font-size: 36px;
+      margin-bottom: 10px;
+    }
+    .drop .title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ku-navy);
+      margin-bottom: 4px;
+    }
+    .drop .hint {
+      font-size: 12px;
+      color: #6b7280;
+    }
+    .drop input[type="file"] { display: none; }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 8px;
+    }
+    .meta-grid .field { margin: 0; }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #374151;
+      margin-bottom: 6px;
+    }
+    .field input {
+      width: 100%;
+      padding: 10px 12px;
+      font-size: 14px;
+      font-family: inherit;
+      border: 1.5px solid #e5e7eb;
+      border-radius: 8px;
+      outline: none;
+      background: #fafafa;
+    }
+    .field input:focus {
+      border-color: var(--ku-green);
+      background: #fff;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    table th, table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid #eef0ea;
+      text-align: left;
+    }
+    table th {
+      background: #f9faf7;
+      color: var(--ku-navy);
+      font-weight: 600;
+      font-size: 12px;
+    }
+    table tr:hover td { background: #fafbf8; }
+
+    .btn {
+      padding: 11px 20px;
+      font-size: 14px;
+      font-weight: 700;
+      font-family: inherit;
+      background: var(--ku-green);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn:hover { background: #024d2d; }
+    .btn:disabled { background: #9ca3af; cursor: not-allowed; }
+    .btn-secondary {
+      background: #fff;
+      color: var(--ku-navy);
+      border: 1.5px solid #d1d5db;
+    }
+    .btn-secondary:hover { background: #f3f4f6; }
+
+    .button-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 18px;
+      flex-wrap: wrap;
+    }
+
+    .message {
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-top: 12px;
+      display: none;
+    }
+    .message.error   { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; display: block; }
+    .message.success { background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; display: block; }
+    .message.info    { background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; display: block; }
+
+    .stats {
+      display: flex;
+      gap: 16px;
+      margin-top: 16px;
+    }
+    .stat {
+      flex: 1;
+      background: #f9faf7;
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .stat .n { font-size: 22px; font-weight: 700; color: var(--ku-navy); }
+    .stat .l { font-size: 12px; color: #6b7280; }
+
+    .steps {
+      font-size: 13px;
+      color: #374151;
+      line-height: 1.8;
+    }
+    .steps ol { padding-left: 20px; margin: 0; }
+    .steps code {
+      background: #f3f4f6;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 12px;
+    }
+
+    details summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--ku-navy);
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="header">
+      <div>
+        <h1>관리자 페이지 · 수료자 명단 관리</h1>
+        <div class="sub">Excel 파일을 업로드하여 수료 학생 정보를 등록합니다.</div>
+      </div>
+      <a href="index.html">← 학생용 페이지로</a>
+    </div>
+
+    <!-- 1) Upload -->
+    <div class="card">
+      <h2>1단계. 수료자 명단 업로드</h2>
+      <div class="sub">아래 양식의 Excel(.xlsx) 또는 CSV 파일을 드래그하거나 클릭하여 업로드하세요.</div>
+
+      <label class="drop" id="drop">
+        <input type="file" id="file" accept=".xlsx,.xls,.csv" />
+        <div class="icon">📄</div>
+        <div class="title">클릭하여 파일 선택 또는 드래그 앤 드롭</div>
+        <div class="hint">필수 열: 이름, 전공, 학번 / 선택 열: 수료일자, 교육시간, 과정명, 수료번호</div>
+      </label>
+
+      <div id="uploadMsg" class="message"></div>
+    </div>
+
+    <!-- 2) Meta -->
+    <div class="card">
+      <h2>2단계. 수료증 기본 정보 (선택)</h2>
+      <div class="sub">Excel에 개별 지정이 없을 때 사용될 기본값입니다.</div>
+
+      <div class="meta-grid">
+        <div class="field">
+          <label>과정명</label>
+          <input type="text" id="meta-program" value="진로의발견 (eDISC 진단 기반 진로설계)" />
+        </div>
+        <div class="field">
+          <label>발급기관</label>
+          <input type="text" id="meta-issuer" value="건국대학교 총장" />
+        </div>
+        <div class="field">
+          <label>기본 교육시간</label>
+          <input type="text" id="meta-hours" value="8시간" />
+        </div>
+        <div class="field">
+          <label>기본 수료일자 (YYYY-MM-DD)</label>
+          <input type="text" id="meta-date" value="" placeholder="2026-04-17" />
+        </div>
+      </div>
+    </div>
+
+    <!-- 3) Preview -->
+    <div class="card" id="previewCard" style="display:none;">
+      <h2>3단계. 명단 미리보기</h2>
+      <div class="sub">아래 내용으로 <code>students.json</code> 파일이 생성됩니다.</div>
+
+      <div class="stats">
+        <div class="stat"><div class="n" id="statTotal">0</div><div class="l">총 수료자</div></div>
+        <div class="stat"><div class="n" id="statMajor">0</div><div class="l">전공 수</div></div>
+      </div>
+
+      <div style="overflow-x:auto; margin-top: 16px; max-height: 360px; overflow-y: auto;">
+        <table id="previewTable"></table>
+      </div>
+
+      <div class="button-row">
+        <button class="btn" id="downloadBtn">students.json 다운로드</button>
+        <button class="btn btn-secondary" id="sampleBtn">샘플 Excel 양식 다운로드</button>
+      </div>
+      <div id="downloadMsg" class="message"></div>
+    </div>
+
+    <!-- Guide -->
+    <div class="card">
+      <details>
+        <summary>📖 사용 방법 안내</summary>
+        <div class="steps">
+          <ol>
+            <li>위 <strong>샘플 Excel 양식 다운로드</strong>로 템플릿을 받습니다.</li>
+            <li>수료자 명단을 작성한 뒤 파일을 업로드합니다.</li>
+            <li>생성된 <code>students.json</code>을 다운로드합니다.</li>
+            <li>해당 파일을 웹호스팅 폴더(<code>index.html</code>과 같은 위치)에 업로드합니다.<br/>
+                예) GitHub Pages 레포지토리에 커밋 & 푸시.</li>
+            <li>학생들은 <code>index.html</code>에서 전공 + 학번을 입력해 수료증을 발급받습니다.</li>
+          </ol>
+          <p style="margin-top:12px;color:#6b7280;font-size:12px;">
+            ※ 전공과 학번은 Excel에 입력된 값과 정확히 일치해야 인증됩니다 (공백 제거·대소문자 무시).<br/>
+            ※ Excel의 날짜는 가능한 <code>YYYY-MM-DD</code> 형식(예: 2026-04-17)으로 입력해 주세요.
+          </p>
+        </div>
+      </details>
+    </div>
+  </div>
+
+  <script>
+    const REQUIRED_COLS = ['이름', '전공', '학번'];
+    const OPTIONAL_COLS = ['수료일자', '교육시간', '과정명', '수료번호'];
+
+    let parsedStudents = [];
+
+    /* ---------- File input handlers ---------- */
+    const dropEl = document.getElementById('drop');
+    const fileEl = document.getElementById('file');
+
+    dropEl.addEventListener('click', () => fileEl.click());
+    dropEl.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropEl.classList.add('dragover');
+    });
+    dropEl.addEventListener('dragleave', () => dropEl.classList.remove('dragover'));
+    dropEl.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropEl.classList.remove('dragover');
+      if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
+    });
+    fileEl.addEventListener('change', (e) => {
+      if (e.target.files[0]) handleFile(e.target.files[0]);
+    });
+
+    /* ---------- Parse Excel/CSV ---------- */
+    function handleFile(file) {
+      const msg = document.getElementById('uploadMsg');
+      msg.className = 'message';
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const data = new Uint8Array(e.target.result);
+          const wb = XLSX.read(data, { type: 'array', cellDates: true });
+          const firstSheet = wb.Sheets[wb.SheetNames[0]];
+          const rows = XLSX.utils.sheet_to_json(firstSheet, { defval: '', raw: false });
+
+          if (!rows.length) {
+            msg.className = 'message error';
+            msg.textContent = '파일에 데이터가 없습니다.';
+            return;
+          }
+
+          // Check required columns
+          const headers = Object.keys(rows[0]);
+          const missing = REQUIRED_COLS.filter(c => !headers.includes(c));
+          if (missing.length) {
+            msg.className = 'message error';
+            msg.textContent = `필수 열이 없습니다: ${missing.join(', ')}. (필수: ${REQUIRED_COLS.join(', ')})`;
+            return;
+          }
+
+          // Clean rows
+          parsedStudents = rows
+            .filter(r => r.이름 && r.전공 && r.학번)
+            .map(r => {
+              const out = {
+                이름: String(r.이름).trim(),
+                전공: String(r.전공).trim(),
+                학번: String(r.학번).trim()
+              };
+              OPTIONAL_COLS.forEach(col => {
+                if (r[col]) {
+                  let v = r[col];
+                  if (col === '수료일자') v = normalizeDate(v);
+                  out[col] = String(v).trim();
+                }
+              });
+              return out;
+            });
+
+          if (!parsedStudents.length) {
+            msg.className = 'message error';
+            msg.textContent = '유효한 수료자 행이 없습니다. 이름/전공/학번이 모두 채워진 행만 인식됩니다.';
+            return;
+          }
+
+          msg.className = 'message success';
+          msg.textContent = `✓ ${parsedStudents.length}명의 수료자 정보를 성공적으로 읽었습니다.`;
+          renderPreview();
+        } catch (err) {
+          console.error(err);
+          msg.className = 'message error';
+          msg.textContent = '파일을 읽는 중 오류가 발생했습니다: ' + err.message;
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function normalizeDate(v) {
+      if (v instanceof Date) {
+        const y = v.getFullYear();
+        const m = String(v.getMonth() + 1).padStart(2, '0');
+        const d = String(v.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+      const s = String(v).trim();
+      // common formats: 2026-04-17 / 2026.04.17 / 2026/04/17 / 2026년 4월 17일
+      const m1 = s.match(/(\d{4})[.\-/년\s]+(\d{1,2})[.\-/월\s]+(\d{1,2})/);
+      if (m1) {
+        return `${m1[1]}-${String(m1[2]).padStart(2,'0')}-${String(m1[3]).padStart(2,'0')}`;
+      }
+      return s;
+    }
+
+    /* ---------- Preview ---------- */
+    function renderPreview() {
+      document.getElementById('previewCard').style.display = 'block';
+
+      const table = document.getElementById('previewTable');
+      const cols = ['이름', '전공', '학번', '수료일자', '교육시간', '과정명', '수료번호'];
+      let html = '<thead><tr>' + cols.map(c => `<th>${c}</th>`).join('') + '</tr></thead><tbody>';
+      parsedStudents.slice(0, 100).forEach(s => {
+        html += '<tr>' + cols.map(c => `<td>${s[c] ?? '<span style="color:#cbd5e1">—</span>'}</td>`).join('') + '</tr>';
+      });
+      if (parsedStudents.length > 100) {
+        html += `<tr><td colspan="${cols.length}" style="text-align:center;color:#6b7280;">…외 ${parsedStudents.length - 100}명</td></tr>`;
+      }
+      html += '</tbody>';
+      table.innerHTML = html;
+
+      document.getElementById('statTotal').textContent = parsedStudents.length;
+      document.getElementById('statMajor').textContent = new Set(parsedStudents.map(s => s.전공)).size;
+    }
+
+    /* ---------- Download JSON ---------- */
+    document.getElementById('downloadBtn').addEventListener('click', () => {
+      if (!parsedStudents.length) return;
+      const meta = {
+        과정명: document.getElementById('meta-program').value.trim() || undefined,
+        발급기관: document.getElementById('meta-issuer').value.trim() || undefined,
+        기본교육시간: document.getElementById('meta-hours').value.trim() || undefined,
+        기본수료일자: document.getElementById('meta-date').value.trim() || undefined,
+        생성일시: new Date().toISOString()
+      };
+      // Apply default date if student row missing date
+      const students = parsedStudents.map(s => {
+        const out = { ...s };
+        if (!out.수료일자 && meta.기본수료일자) out.수료일자 = meta.기본수료일자;
+        return out;
+      });
+
+      const payload = { meta, students };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'students.json';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      const msg = document.getElementById('downloadMsg');
+      msg.className = 'message success';
+      msg.textContent = '✓ students.json 파일이 다운로드되었습니다. index.html과 같은 폴더에 업로드하세요.';
+    });
+
+    /* ---------- Sample Excel download ---------- */
+    document.getElementById('sampleBtn').addEventListener('click', () => {
+      const wb = XLSX.utils.book_new();
+      const data = [
+        ['이름', '전공', '학번', '수료일자', '교육시간', '과정명', '수료번호'],
+        ['홍길동', '경영학과', '202012345', '2026-04-17', '8시간', '진로의발견 (eDISC)', '제 2026-KU-0001호'],
+        ['김영희', '컴퓨터공학과', '202155555', '2026-04-17', '8시간', '', ''],
+        ['이철수', '영어영문학과', '202277777', '2026-04-17', '', '', '']
+      ];
+      const ws = XLSX.utils.aoa_to_sheet(data);
+      ws['!cols'] = [
+        { wch: 10 }, { wch: 18 }, { wch: 12 },
+        { wch: 14 }, { wch: 10 }, { wch: 30 }, { wch: 22 }
+      ];
+      XLSX.utils.book_append_sheet(wb, ws, '수료자명단');
+      XLSX.writeFile(wb, '수료자명단_템플릿.xlsx');
+    });
+  </script>
+</body>
+</html>

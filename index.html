@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>진로의발견 수료증 발급 | 건국대학교</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;500;600;700;900&family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet" />
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <style>
+    :root {
+      --ku-green: #036B3F;
+      --ku-gold: #B39247;
+      --ku-navy: #1A2A4A;
+      --bg: #f5f4ef;
+      --ink: #1f2937;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Noto Sans KR', -apple-system, sans-serif;
+      background: linear-gradient(135deg, #fafaf7 0%, #eef0ea 100%);
+      color: var(--ink);
+      min-height: 100vh;
+    }
+
+    /* ====== Layout ====== */
+    .wrap {
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 48px 20px 80px;
+    }
+
+    .brand {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+    .brand .badge {
+      display: inline-block;
+      font-size: 12px;
+      letter-spacing: 4px;
+      color: var(--ku-green);
+      font-weight: 700;
+      padding: 6px 14px;
+      border: 1px solid var(--ku-green);
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+    .brand h1 {
+      font-family: 'Noto Serif KR', serif;
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--ku-navy);
+      margin: 0 0 6px;
+    }
+    .brand p {
+      margin: 0;
+      color: #6b7280;
+      font-size: 14px;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 36px 28px;
+      box-shadow: 0 10px 30px rgba(26, 42, 74, 0.08), 0 2px 6px rgba(0,0,0,0.04);
+      border: 1px solid #eceae4;
+    }
+
+    .card h2 {
+      font-size: 18px;
+      margin: 0 0 4px;
+      color: var(--ku-navy);
+      font-weight: 700;
+    }
+    .card .sub {
+      font-size: 13px;
+      color: #6b7280;
+      margin-bottom: 24px;
+    }
+
+    .field { margin-bottom: 16px; }
+    .field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #374151;
+      margin-bottom: 6px;
+    }
+    .field input {
+      width: 100%;
+      padding: 12px 14px;
+      font-size: 15px;
+      font-family: inherit;
+      border: 1.5px solid #e5e7eb;
+      border-radius: 10px;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+      background: #fafafa;
+    }
+    .field input:focus {
+      border-color: var(--ku-green);
+      box-shadow: 0 0 0 3px rgba(3, 107, 63, 0.1);
+      background: #fff;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 14px;
+      font-size: 15px;
+      font-weight: 700;
+      font-family: inherit;
+      background: var(--ku-green);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.15s;
+      margin-top: 8px;
+    }
+    .btn:hover { background: #024d2d; transform: translateY(-1px); }
+    .btn:disabled {
+      background: #9ca3af;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-secondary {
+      background: #fff;
+      color: var(--ku-navy);
+      border: 1.5px solid #d1d5db;
+    }
+    .btn-secondary:hover { background: #f3f4f6; }
+
+    .message {
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-bottom: 16px;
+      display: none;
+    }
+    .message.error {
+      background: #fef2f2;
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+      display: block;
+    }
+    .message.success {
+      background: #f0fdf4;
+      color: #166534;
+      border: 1px solid #bbf7d0;
+      display: block;
+    }
+    .message.info {
+      background: #eff6ff;
+      color: #1e40af;
+      border: 1px solid #bfdbfe;
+      display: block;
+    }
+
+    .result {
+      display: none;
+      text-align: center;
+    }
+    .result h3 {
+      font-family: 'Noto Serif KR', serif;
+      font-size: 22px;
+      color: var(--ku-navy);
+      margin: 0 0 8px;
+    }
+    .result .student-info {
+      background: #f9fafb;
+      border-radius: 10px;
+      padding: 16px;
+      margin: 20px 0;
+      font-size: 14px;
+      text-align: left;
+    }
+    .result .student-info .row {
+      display: flex;
+      justify-content: space-between;
+      padding: 4px 0;
+    }
+    .result .student-info .row .k { color: #6b7280; }
+    .result .student-info .row .v { color: var(--ink); font-weight: 600; }
+
+    .footer {
+      text-align: center;
+      margin-top: 32px;
+      font-size: 12px;
+      color: #9ca3af;
+    }
+    .footer a { color: #6b7280; text-decoration: none; }
+
+    /* ====== Certificate Preview (hidden, rendered to PDF) ====== */
+    .cert-stage {
+      position: fixed;
+      left: -10000px;
+      top: 0;
+      z-index: -1;
+    }
+
+    .certificate {
+      width: 1123px;     /* A4 landscape @ 96dpi ≈ 1123x794 */
+      height: 794px;
+      background: #fffdf7;
+      position: relative;
+      font-family: 'Noto Serif KR', serif;
+      color: #1a2a4a;
+      box-sizing: border-box;
+      padding: 60px;
+      overflow: hidden;
+    }
+
+    .certificate::before {
+      content: "";
+      position: absolute;
+      inset: 28px;
+      border: 3px solid var(--ku-green);
+      pointer-events: none;
+    }
+    .certificate::after {
+      content: "";
+      position: absolute;
+      inset: 38px;
+      border: 1px solid var(--ku-gold);
+      pointer-events: none;
+    }
+
+    /* Decorative corners */
+    .cert-corner {
+      position: absolute;
+      width: 70px;
+      height: 70px;
+      border: 3px solid var(--ku-gold);
+    }
+    .cert-corner.tl { top: 55px; left: 55px; border-right: none; border-bottom: none; }
+    .cert-corner.tr { top: 55px; right: 55px; border-left: none; border-bottom: none; }
+    .cert-corner.bl { bottom: 55px; left: 55px; border-right: none; border-top: none; }
+    .cert-corner.br { bottom: 55px; right: 55px; border-left: none; border-top: none; }
+
+    /* Watermark */
+    .cert-watermark {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0.04;
+      font-size: 240px;
+      font-weight: 900;
+      color: var(--ku-green);
+      font-family: 'Noto Serif KR', serif;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .cert-inner {
+      position: relative;
+      z-index: 2;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 40px 60px;
+    }
+
+    .cert-header {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+    .cert-org {
+      font-family: 'Noto Sans KR', sans-serif;
+      font-size: 16px;
+      letter-spacing: 8px;
+      color: var(--ku-green);
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .cert-org-en {
+      font-family: 'Noto Sans KR', sans-serif;
+      font-size: 10px;
+      letter-spacing: 3px;
+      color: #9ca3af;
+      text-transform: uppercase;
+    }
+
+    .cert-title {
+      font-family: 'Noto Serif KR', serif;
+      font-size: 72px;
+      font-weight: 900;
+      letter-spacing: 32px;
+      color: var(--ku-navy);
+      padding-left: 32px; /* compensate for letter-spacing on last char */
+      margin: 16px 0 8px;
+    }
+
+    .cert-number {
+      font-family: 'Noto Sans KR', sans-serif;
+      font-size: 12px;
+      color: #6b7280;
+      letter-spacing: 2px;
+      margin-bottom: 30px;
+    }
+
+    .cert-recipient {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin: 8px 0 24px;
+    }
+    .cert-recipient .meta {
+      font-family: 'Noto Sans KR', sans-serif;
+      font-size: 14px;
+      color: #4b5563;
+      margin-bottom: 8px;
+      letter-spacing: 2px;
+    }
+    .cert-recipient .name {
+      font-family: 'Noto Serif KR', serif;
+      font-size: 48px;
+      font-weight: 700;
+      color: var(--ku-navy);
+      border-bottom: 2px solid var(--ku-gold);
+      padding: 0 40px 6px;
+      letter-spacing: 12px;
+    }
+
+    .cert-body {
+      font-family: 'Noto Sans KR', sans-serif;
+      font-size: 17px;
+      line-height: 2.0;
+      text-align: center;
+      color: var(--ink);
+      margin: 20px 0;
+      max-width: 800px;
+    }
+    .cert-body strong {
+      color: var(--ku-green);
+      font-weight: 700;
+    }
+
+    .cert-program {
+      font-family: 'Noto Serif KR', serif;
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--ku-navy);
+      margin: 8px 0 20px;
+    }
+
+    .cert-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      width: 100%;
+      margin-top: auto;
+      padding: 0 60px;
+    }
+
+    .cert-date {
+      font-family: 'Noto Serif KR', serif;
+      font-size: 18px;
+      font-weight: 500;
+      color: var(--ku-navy);
+      letter-spacing: 2px;
+    }
+
+    .cert-issuer {
+      text-align: center;
+      font-family: 'Noto Sans KR', sans-serif;
+    }
+    .cert-issuer .label {
+      font-size: 13px;
+      color: #6b7280;
+      letter-spacing: 4px;
+      margin-bottom: 4px;
+    }
+    .cert-issuer .org {
+      font-family: 'Noto Serif KR', serif;
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--ku-navy);
+      letter-spacing: 4px;
+      position: relative;
+      display: inline-block;
+      padding: 6px 16px;
+    }
+    .cert-seal {
+      position: absolute;
+      right: -72px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 90px;
+      height: 90px;
+      border: 3px solid #c0392b;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #c0392b;
+      font-family: 'Noto Serif KR', serif;
+      font-weight: 900;
+      font-size: 14px;
+      line-height: 1.2;
+      text-align: center;
+      opacity: 0.85;
+      background: rgba(192, 57, 43, 0.04);
+    }
+
+    /* responsive tweaks */
+    @media (max-width: 480px) {
+      .wrap { padding: 32px 16px 60px; }
+      .card { padding: 28px 20px; }
+      .brand h1 { font-size: 24px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="brand">
+      <div class="badge">KONKUK UNIVERSITY</div>
+      <h1>진로의발견 수료증 발급</h1>
+      <p>본인 정보를 입력하시면 수료증을 다운로드 하실 수 있습니다.</p>
+    </div>
+
+    <!-- Verification form -->
+    <div class="card" id="formCard">
+      <h2>수료 확인</h2>
+      <div class="sub">등록된 수료자 정보와 일치해야 발급됩니다.</div>
+
+      <div id="msg" class="message"></div>
+
+      <div class="field">
+        <label for="major">전공 (학과)</label>
+        <input type="text" id="major" placeholder="예: 경영학과" autocomplete="off" />
+      </div>
+      <div class="field">
+        <label for="studentId">학번</label>
+        <input type="text" id="studentId" placeholder="예: 202012345" autocomplete="off" />
+      </div>
+
+      <button class="btn" id="verifyBtn" onclick="verifyStudent()">수료증 발급받기</button>
+    </div>
+
+    <!-- Result -->
+    <div class="card result" id="resultCard">
+      <h3>수료가 확인되었습니다</h3>
+      <p class="sub">아래 버튼을 눌러 수료증을 PDF로 다운로드하세요.</p>
+
+      <div class="student-info" id="studentInfo"></div>
+
+      <button class="btn" id="downloadBtn" onclick="downloadPDF()">수료증 PDF 다운로드</button>
+      <button class="btn btn-secondary" onclick="resetForm()" style="margin-top: 10px;">다른 학생으로 조회</button>
+    </div>
+
+    <div class="footer">
+      문의: 건국대학교 진로취업지원팀 | 본 수료증은 교내 교육 프로그램 수료를 증명합니다.
+    </div>
+  </div>
+
+  <!-- Hidden certificate stage for PDF rendering -->
+  <div class="cert-stage">
+    <div class="certificate" id="certificate">
+      <div class="cert-watermark">KU</div>
+      <div class="cert-corner tl"></div>
+      <div class="cert-corner tr"></div>
+      <div class="cert-corner bl"></div>
+      <div class="cert-corner br"></div>
+
+      <div class="cert-inner">
+        <div class="cert-header">
+          <div class="cert-org">KONKUK UNIVERSITY</div>
+          <div class="cert-org-en">CAREER DEVELOPMENT CENTER</div>
+        </div>
+
+        <div class="cert-title">수&nbsp;&nbsp;료&nbsp;&nbsp;증</div>
+        <div class="cert-number" id="certNumber">제 2026-KU-0001호</div>
+
+        <div class="cert-recipient">
+          <div class="meta"><span id="certMeta">소속 · 학번</span></div>
+          <div class="name" id="certName">홍 길 동</div>
+        </div>
+
+        <div class="cert-body">
+          위 사람은 건국대학교에서 실시한 아래 교육과정을<br />
+          성실히 이수하였으므로 이를 증명합니다.
+        </div>
+
+        <div class="cert-program" id="certProgram">진로의발견 (eDISC 진단 기반 진로설계)</div>
+
+        <div class="cert-body" style="font-size: 14px; color: #4b5563;">
+          교육 시간: <strong id="certHours">8시간</strong>
+        </div>
+
+        <div class="cert-footer">
+          <div class="cert-date" id="certDate">2026년 04월 17일</div>
+          <div class="cert-issuer">
+            <div class="label">발 급 기 관</div>
+            <div class="org">
+              건국대학교 총장
+              <div class="cert-seal">직인<br />(印)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let STUDENTS = [];
+    let matchedStudent = null;
+
+    /* ---------- Load student list ---------- */
+    async function loadStudents() {
+      try {
+        const res = await fetch('students.json', { cache: 'no-store' });
+        if (!res.ok) throw new Error('students.json 로드 실패');
+        const data = await res.json();
+        STUDENTS = data.students || [];
+        window.CERT_META = data.meta || {};
+      } catch (e) {
+        console.warn('students.json 로드 실패. 샘플 데이터로 실행:', e);
+        // Fallback sample for local preview
+        STUDENTS = [
+          { 이름: '홍길동', 전공: '경영학과', 학번: '202012345', 수료일자: '2026-04-17', 교육시간: '8시간' },
+          { 이름: '김영희', 전공: '컴퓨터공학과', 학번: '202155555', 수료일자: '2026-04-17', 교육시간: '8시간' }
+        ];
+        window.CERT_META = {
+          과정명: '진로의발견 (eDISC 진단 기반 진로설계)',
+          발급기관: '건국대학교 총장',
+          기본교육시간: '8시간'
+        };
+      }
+    }
+
+    /* ---------- Verify ---------- */
+    function normalize(s) {
+      return String(s || '').replace(/\s+/g, '').toLowerCase();
+    }
+
+    function verifyStudent() {
+      const major = document.getElementById('major').value.trim();
+      const sid = document.getElementById('studentId').value.trim();
+      const msg = document.getElementById('msg');
+
+      msg.className = 'message';
+      msg.textContent = '';
+
+      if (!major || !sid) {
+        msg.className = 'message error';
+        msg.textContent = '전공과 학번을 모두 입력해 주세요.';
+        return;
+      }
+
+      const found = STUDENTS.find(s =>
+        normalize(s.전공) === normalize(major) &&
+        normalize(s.학번) === normalize(sid)
+      );
+
+      if (!found) {
+        msg.className = 'message error';
+        msg.textContent = '일치하는 수료 정보를 찾을 수 없습니다. 입력 정보를 다시 확인해 주세요.';
+        return;
+      }
+
+      matchedStudent = found;
+      showResult(found);
+    }
+
+    function showResult(s) {
+      document.getElementById('formCard').style.display = 'none';
+      const rc = document.getElementById('resultCard');
+      rc.style.display = 'block';
+
+      const info = document.getElementById('studentInfo');
+      const meta = window.CERT_META || {};
+      info.innerHTML = `
+        <div class="row"><span class="k">이름</span><span class="v">${s.이름}</span></div>
+        <div class="row"><span class="k">전공</span><span class="v">${s.전공}</span></div>
+        <div class="row"><span class="k">학번</span><span class="v">${s.학번}</span></div>
+        <div class="row"><span class="k">과정명</span><span class="v">${s.과정명 || meta.과정명 || '진로의발견'}</span></div>
+        <div class="row"><span class="k">수료일자</span><span class="v">${s.수료일자 || ''}</span></div>
+        <div class="row"><span class="k">교육시간</span><span class="v">${s.교육시간 || meta.기본교육시간 || ''}</span></div>
+      `;
+    }
+
+    function resetForm() {
+      document.getElementById('formCard').style.display = 'block';
+      document.getElementById('resultCard').style.display = 'none';
+      document.getElementById('major').value = '';
+      document.getElementById('studentId').value = '';
+      document.getElementById('msg').className = 'message';
+      document.getElementById('msg').textContent = '';
+      matchedStudent = null;
+    }
+
+    /* ---------- Populate certificate DOM ---------- */
+    function populateCertificate(s) {
+      const meta = window.CERT_META || {};
+      document.getElementById('certName').textContent = s.이름;
+      document.getElementById('certMeta').textContent = `${s.전공} · 학번 ${s.학번}`;
+      document.getElementById('certProgram').textContent = s.과정명 || meta.과정명 || '진로의발견 (eDISC 진단 기반 진로설계)';
+      document.getElementById('certHours').textContent = s.교육시간 || meta.기본교육시간 || '8시간';
+      document.getElementById('certNumber').textContent = s.수료번호 || `제 ${(s.수료일자 || '2026').slice(0,4)}-KU-${String(s.학번).slice(-4)}호`;
+
+      const date = s.수료일자 || new Date().toISOString().slice(0, 10);
+      const [y, m, d] = date.split('-');
+      document.getElementById('certDate').textContent = `${y}년 ${m}월 ${d}일`;
+
+      const issuerEl = document.querySelector('.cert-issuer .org');
+      if (meta.발급기관) {
+        issuerEl.firstChild.textContent = meta.발급기관;
+      }
+    }
+
+    /* ---------- PDF download ---------- */
+    async function downloadPDF() {
+      if (!matchedStudent) return;
+      const btn = document.getElementById('downloadBtn');
+      const originalText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = '수료증 생성 중...';
+
+      populateCertificate(matchedStudent);
+
+      // Wait for fonts to load
+      try { await document.fonts.ready; } catch (_) {}
+      await new Promise(r => setTimeout(r, 120));
+
+      const cert = document.getElementById('certificate');
+      try {
+        const canvas = await html2canvas(cert, {
+          scale: 2,
+          backgroundColor: '#fffdf7',
+          useCORS: true,
+          logging: false
+        });
+
+        const imgData = canvas.toDataURL('image/png');
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({
+          orientation: 'landscape',
+          unit: 'px',
+          format: [canvas.width, canvas.height]
+        });
+        pdf.addImage(imgData, 'PNG', 0, 0, canvas.width, canvas.height);
+
+        const safeName = String(matchedStudent.이름).replace(/\s+/g, '');
+        pdf.save(`수료증_${safeName}_${matchedStudent.학번}.pdf`);
+      } catch (e) {
+        console.error(e);
+        alert('수료증 생성 중 오류가 발생했습니다. 다시 시도해 주세요.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = originalText;
+      }
+    }
+
+    /* ---------- Init ---------- */
+    loadStudents();
+    document.getElementById('studentId').addEventListener('keypress', e => {
+      if (e.key === 'Enter') verifyStudent();
+    });
+    document.getElementById('major').addEventListener('keypress', e => {
+      if (e.key === 'Enter') document.getElementById('studentId').focus();
+    });
+  </script>
+</body>
+</html>
