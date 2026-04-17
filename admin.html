@@ -251,19 +251,19 @@
       <div class="meta-grid">
         <div class="field">
           <label>과정명</label>
-          <input type="text" id="meta-program" value="진로의발견 (eDISC 진단 기반 진로설계)" />
+          <input type="text" id="meta-program" value="진로의 발견" />
         </div>
         <div class="field">
           <label>발급기관</label>
-          <input type="text" id="meta-issuer" value="건국대학교 총장" />
+          <input type="text" id="meta-issuer" value="(주)에이치알멘토스" />
         </div>
         <div class="field">
-          <label>기본 교육시간</label>
-          <input type="text" id="meta-hours" value="8시간" />
+          <label>학교명 (소속 앞에 표시)</label>
+          <input type="text" id="meta-school" value="건국대학교" />
         </div>
         <div class="field">
           <label>기본 수료일자 (YYYY-MM-DD)</label>
-          <input type="text" id="meta-date" value="" placeholder="2026-04-17" />
+          <input type="text" id="meta-date" value="2026-05-25" placeholder="2026-05-25" />
         </div>
       </div>
     </div>
@@ -443,7 +443,7 @@
       const meta = {
         과정명: document.getElementById('meta-program').value.trim() || undefined,
         발급기관: document.getElementById('meta-issuer').value.trim() || undefined,
-        기본교육시간: document.getElementById('meta-hours').value.trim() || undefined,
+        학교명: document.getElementById('meta-school').value.trim() || undefined,
         기본수료일자: document.getElementById('meta-date').value.trim() || undefined,
         생성일시: new Date().toISOString()
       };
